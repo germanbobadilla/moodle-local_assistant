@@ -13,6 +13,7 @@
 //
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+
 /**
  * English strings for the Assistant plugin.
  *
@@ -23,10 +24,10 @@
 
 defined('MOODLE_INTERNAL') || die();
 
-$string['pluginname'] = 'Assistant';
+$string['pluginname'] = 'AI Assistant';
 $string['assistant:use'] = 'Use the assistant in a course';
 $string['assistant:manage'] = 'Use the assistant\'s site-wide tools (all courses and users)';
-$string['settings'] = 'Assistant settings';
+$string['settings'] = 'AI Assistant settings';
 $string['settings_apikey'] = 'Claude API key';
 $string['settings_apikey_desc'] = 'An Anthropic API key used only by this plugin (create one at console.anthropic.com). Every request is billed to it.';
 $string['settings_model'] = 'Model';
@@ -95,11 +96,12 @@ $string['confirm_unenrol_user'] = 'Remove the manual enrolment of {$a->user} fro
 $string['confirm_create_user'] = 'Create the user {$a->username}: {$a->name}, {$a->email}. Moodle will email them a password.';
 $string['cleanuptask'] = 'Delete old assistant chats';
 
-$string['error_noapikey'] = 'The assistant has no Claude API key yet. An administrator can add one in Site administration > Plugins > Local plugins > Assistant settings.';
-$string['error_apikey'] = 'The Claude API key was rejected. An administrator should check it in the Assistant settings.';
+$string['error_noapikey'] = 'The assistant has no Claude API key yet. An administrator can add one in Site administration > Plugins > Local plugins > AI Assistant settings.';
+$string['error_apikey'] = 'The Claude API key was rejected. An administrator should check it in the AI Assistant settings.';
 $string['error_busy'] = 'The assistant is busy right now. Try again in a minute.';
 $string['error_unreachable'] = 'Moodle could not reach the Claude API. Check the server\'s internet access or proxy settings.';
 $string['error_api'] = 'The assistant could not answer that. Try rephrasing, or start a new chat.';
+$string['error_policy'] = 'Please accept the AI usage policy first.';
 $string['error_refusal'] = 'The assistant declined to help with that request.';
 $string['error_maxtokens'] = 'The answer was too long and got cut off. Ask for less at once.';
 $string['error_toomanysteps'] = 'The assistant took too many steps and stopped. Try a narrower request.';

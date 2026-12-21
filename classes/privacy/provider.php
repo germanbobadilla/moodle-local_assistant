@@ -13,6 +13,7 @@
 //
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+
 namespace local_assistant\privacy;
 
 use core_privacy\local\metadata\collection;
@@ -110,8 +111,11 @@ class provider implements
                         }
                     }
                 }
-                $chats[] = ['courseid' => $chat->courseid, 'started' => \core_privacy\local\request\transform::datetime($chat->timecreated),
-                    'messages' => $texts];
+                $chats[] = [
+                    'courseid' => $chat->courseid,
+                    'started' => \core_privacy\local\request\transform::datetime($chat->timecreated),
+                    'messages' => $texts,
+                ];
             }
             $usage = $DB->count_records('local_assistant_usage', ['userid' => $userid]);
             writer::with_context($context)->export_data([get_string('pluginname', 'local_assistant')],

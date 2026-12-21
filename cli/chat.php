@@ -13,6 +13,7 @@
 //
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+
 /**
  * Talk to the assistant from the command line, as a given user (for testing). Each call costs
  * Claude API usage, like a message on the chat page.

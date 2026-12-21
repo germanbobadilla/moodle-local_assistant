@@ -419,7 +419,10 @@ class tools {
                 $users = $this->ws('core_enrol_get_potential_users', ['courseid' => $cid,
                     'enrolid' => $this->manual_instance($cid)->id, 'search' => $in['search'],
                     'searchanywhere' => true, 'page' => 0, 'perpage' => 20]);
-                return array_map(fn($u) => ['id' => $u['id'], 'fullname' => $u['fullname'], 'email' => $u['email'] ?? null], $users);
+                return array_map(
+                    fn($u) => ['id' => $u['id'], 'fullname' => $u['fullname'], 'email' => $u['email'] ?? null],
+                    $users
+                );
 
             case 'user_grades':
                 $result = $this->ws('gradereport_user_get_grade_items', ['courseid' => $cid, 'userid' => $uid]);

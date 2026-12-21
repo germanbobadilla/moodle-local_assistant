@@ -73,7 +73,12 @@ class send_message extends external_api {
      * @return array Items.
      */
     public static function run(callable $fn): array {
+        global $USER;
         try {
+            // Nothing goes to the AI service until the user has accepted Moodle's AI usage policy.
+            if (!\core_ai\manager::get_user_policy_status($USER->id)) {
+                throw new \moodle_exception('error_policy', 'local_assistant');
+            }
             return $fn();
         } catch (\moodle_exception $e) {
             if ($e->module !== 'local_assistant') {

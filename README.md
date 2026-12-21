@@ -1,6 +1,6 @@
-# Assistant
+# AI Assistant
 
-**Assistant** is a Moodle local plugin that adds an AI chat for administrators,
+**AI Assistant** (`local_assistant`) is a Moodle local plugin that adds an AI chat for administrators,
 managers and teachers, powered by the Claude API. Ask about courses, users,
 grades and completion in plain language, or ask it to enrol, unenrol or create
 users. It reads freely, and nothing changes until you click **Confirm**.
@@ -51,20 +51,42 @@ Functions that change data wait for Confirm too.
 ## Requirements
 
 * Moodle 4.5 to 5.3.
-* An Anthropic API key from [console.anthropic.com](https://console.anthropic.com).
+* **Your own Claude API key.** The assistant uses Anthropic's Claude API, a paid
+  third-party service. Each site brings its own key and pays Anthropic for its own
+  use; nothing is shared with the plugin's author. Create a key at
+  [console.anthropic.com](https://console.anthropic.com) (Settings > API keys).
   Every request is billed to that key.
-* Outgoing HTTPS access from the Moodle server to the Claude API.
+* Outgoing HTTPS access from the Moodle server to `api.anthropic.com`.
 * A manual enrolment method enabled in any course where you want the assistant
   to enrol or unenrol users.
 
 ## Installation
 
-1. Copy this folder to `local/assistant` in your Moodle code. On Moodle 5.1 and
-   later that is `public/local/assistant`.
-2. Log in as an administrator and complete the upgrade, or run
-   `php admin/cli/upgrade.php`.
-3. Open *Site administration > Plugins > Local plugins > Assistant settings* and
-   enter your API key.
+### Installing via uploaded ZIP file
+
+1. Log in as an admin and go to *Site administration > Plugins > Install plugins*.
+2. Upload the ZIP file, check the validation report and finish the installation.
+
+### Installing manually
+
+Put the contents of this repository in:
+
+* `local/assistant` on Moodle 4.5 and 5.0;
+* `public/local/assistant` on Moodle 5.1 and later.
+
+Then log in as an admin to complete the upgrade, or run `php admin/cli/upgrade.php`.
+
+### Setting it up
+
+Open *Site administration > Plugins > Local plugins > AI Assistant settings* and
+enter your Claude API key. Each user accepts Moodle's AI usage policy before their
+first message; nothing is sent to Anthropic until they do.
+
+### Trying it out
+
+An API key with a few dollars of credit is enough to test the plugin. Choose
+Claude Haiku 5.5 as the model to keep it cheapest, open a course's **More > AI
+Assistant** and ask "Who is enrolled in this course?".
 
 ## Settings
 
@@ -87,15 +109,19 @@ Functions that change data wait for Confirm too.
 
 Site administrators have both.
 
-## Privacy
+## Privacy and data sent to Anthropic
 
-Messages, and the Moodle data the assistant looks up to answer them, are sent to
-Anthropic's Claude API. That can include names, email addresses and grades, so
-check this against your institution's data protection rules before enabling the
-plugin.
+Each message sends Anthropic's Claude API the chat so far, including the Moodle
+data the assistant looked up to answer it. Depending on the question, that can
+include names, email addresses, enrolments, grades and completion. Anthropic's
+handling of API data is described in its
+[privacy policy](https://www.anthropic.com/legal/privacy). Check this against your
+institution's data protection rules before enabling the plugin, and turn off the
+tools you don't need.
 
 Chats and usage records are stored in Moodle and deleted by a nightly task after
-the retention period. The plugin implements Moodle's Privacy API.
+*Keep chats for*. The plugin implements Moodle's Privacy API, including the
+external location for Anthropic.
 
 ## Testing from the command line
 
@@ -103,15 +129,20 @@ Talk to the assistant as a given user. Each call costs Claude API usage, like a
 message on the chat page.
 
 ```bash
-php local/assistant/cli/chat.php --user=admin --message="Who is enrolled in b2?"
-php local/assistant/cli/chat.php --user=admin --chat=12 --decide=approve
+php public/local/assistant/cli/chat.php --user=admin --message="Who is enrolled in b2?"
+php public/local/assistant/cli/chat.php --user=admin --chat=12 --decide=approve
 ```
 
 Add `--course=ID` to chat in a course instead of site-wide.
 
 ## Status
 
-Alpha (0.1.0). Expect changes between releases.
+Alpha (0.2.0). Expect changes between releases.
+
+## Support
+
+Report bugs and request features in the
+[GitHub issue tracker](https://github.com/germanbobadilla/moodle-local_assistant/issues).
 
 ## License
 

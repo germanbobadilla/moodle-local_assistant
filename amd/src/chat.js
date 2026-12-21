@@ -23,7 +23,10 @@
  * @copyright  2026 German Bobadilla, MA
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
-define(['core/ajax', 'core/notification', 'core/str'], function(Ajax, Notification, Str) {
+define(['core/ajax', 'core/notification', 'core/str', 'core/templates', 'core_ai/policy'],
+function(Ajax, Notification, Str, Templates, PolicyModule) {
+
+    const Policy = PolicyModule.default || PolicyModule;
 
     /** Same markup as templates/avatar.mustache. */
     const AVATAR = '<span class="local-assistant-avatar" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" ' +
@@ -35,6 +38,7 @@ define(['core/ajax', 'core/notification', 'core/str'], function(Ajax, Notificati
     let input;
     let busy = false;
     let strings = {};
+    let policyAccepted = false;
 
     /**
      * Create an element.
@@ -194,7 +198,7 @@ define(['core/ajax', 'core/notification', 'core/str'], function(Ajax, Notificati
      */
     const send = (text) => {
         text = text.trim();
-        if (!text || busy) {
+        if (!text || busy || !policyAccepted) {
             return;
         }
         input.value = '';
@@ -207,6 +211,40 @@ define(['core/ajax', 'core/notification', 'core/str'], function(Ajax, Notificati
         log.querySelectorAll('[data-region="decide"]').forEach((buttons) => buttons.remove());
         addUser(text);
         call('local_assistant_send_message', {message: text}).then(() => input.focus()).catch(Notification.exception);
+    };
+
+    /**
+     * Enable or disable the message box and send button.
+     *
+     * @param {boolean} on True to enable.
+     */
+    const setComposer = (on) => {
+        input.disabled = !on;
+        root.querySelector('[data-region="form"] [data-action="send"]').disabled = !on;
+    };
+
+    /**
+     * Ask the user to accept Moodle's AI usage policy before the first message.
+     *
+     * @returns {Promise}
+     */
+    const checkPolicy = async() => {
+        try {
+            policyAccepted = await Policy.getPolicyStatus(M.cfg.userId);
+        } catch (error) {
+            Notification.exception(error);
+            policyAccepted = false;
+        }
+        if (policyAccepted) {
+            return;
+        }
+        setComposer(false);
+        const {html, js} = await Templates.renderForPromise('core_ai/policyblock', {});
+        const block = el('local-assistant-policy');
+        block.dataset.region = 'policy';
+        log.prepend(block);
+        Templates.replaceNodeContents(block, html, js);
+        block.querySelector('[data-action="accept"]')?.focus();
     };
 
     const init = async() => {
@@ -223,6 +261,7 @@ define(['core/ajax', 'core/notification', 'core/str'], function(Ajax, Notificati
             strings[k.key] = values[i];
         });
         fit();
+        await checkPolicy();
         window.addEventListener('resize', () => fit(false));
         // Opening or closing a side drawer moves the panel; refit when it finishes (not on every hover).
         document.addEventListener('transitionend', (e) => {
@@ -248,14 +287,26 @@ define(['core/ajax', 'core/notification', 'core/str'], function(Ajax, Notificati
             if (!button || busy) {
                 return;
             }
-            if (button.dataset.action === 'suggest') {
+            if (button.dataset.action === 'accept') {
+                Policy.acceptPolicy().then(() => {
+                    policyAccepted = true;
+                    button.closest('[data-region="policy"]').remove();
+                    setComposer(true);
+                    input.focus();
+                    return null;
+                }).catch(Notification.exception);
+            } else if (!policyAccepted) {
+                return;
+            } else if (button.dataset.action === 'suggest') {
                 send(button.textContent);
             } else if (button.dataset.action === 'approve' || button.dataset.action === 'cancel') {
                 button.closest('[data-region="decide"]').remove();
                 call('local_assistant_decide', {approve: button.dataset.action === 'approve'}).catch(Notification.exception);
             }
         });
-        input.focus();
+        if (policyAccepted) {
+            input.focus();
+        }
     };
 
     return {init: init};
